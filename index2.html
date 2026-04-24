@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Elite Admissions Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030712;
+            --glass: rgba(17, 24, 39, 0.8);
+            --accent: #4f46e5;
+            --secondary: #0ea5e9;
+            --text-p: #9ca3af;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Hero Background */
+        .bg-gradient {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(14, 165, 233, 0.1) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 30px; }
+
+        /* Navigation Header */
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.05);
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--secondary);
+            display: none; /* Initially hidden */
+        }
+
+        /* Page Layouts */
+        #main-view, #pakistan-view { animation: slideIn 0.5s ease-out; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+        }
+
+        /* Sidebar & Cards */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 25px;
+        }
+
+        .btn-stack { display: flex; flex-direction: column; gap: 12px; }
+
+        .nav-btn {
+            text-align: left;
+            padding: 15px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: var(--text-p);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn:hover { background: rgba(255,255,255,0.1); color: white; transform: scale(1.02); }
+        .nav-btn.active { background: var(--accent); color: white; border: none; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4); }
+
+        /* Details Section */
+        .description-box {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), transparent);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(79, 70, 229, 0.2);
+        }
+
+        .flag-large {
+            width: 60px; height: 40px; border-radius: 5px; object-fit: cover;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .data-point {
+            display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .accent-text { color: var(--secondary); font-weight: 700; }
+
+        .hidden { display: none; }
+
+        .tag-badge {
+            background: #10b981; color: #000; padding: 3px 10px; border-radius: 12px; font-weight: 800; font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+
+<div class="container">
+    <header>
+        <div>
+            <h1 id="page-title">EduPortal <span style="font-weight:300">Global</span></h1>
+            <p style="color: var(--text-p)" id="page-subtitle">Select a country to begin your academic journey.</p>
+        </div>
+        <button class="back-btn" id="global-back" onclick="goToGlobal()">← Back to Global</button>
+    </header>
+
+    <div id="main-view" class="grid-layout">
+        <div class="glass-card">
+            <h3 style="margin-top:0">Region Selection</h3>
+            <div class="btn-stack">
+                <button class="nav-btn" onclick="openPakistanView()">
+                    <img src="https://flagcdn.com/w40/pk.png" width="25"> Pakistan (Special View)
+                </button>
+                <button class="nav-btn" onclick="selectCountry('USA', 'us')">
+                    <img src="https://flagcdn.com/w40/us.png" width="25"> United States
+                </button>
+                <button class="nav-btn" onclick="selectCountry('UK', 'gb')">
+                    <img src="https://flagcdn.com/w40/gb.png" width="25"> United Kingdom
+                </button>
+                <button class="nav-btn" onclick="selectCountry('China', 'cn')">
+                    <img src="https://flagcdn.com/w40/cn.png" width="25"> China
+                </button>
+            </div>
+        </div>
+
+        <div id="country-detail-panel" class="glass-card" style="display: none;">
+            <div id="uni-selection-area">
+                <div class="description-box" id="country-header">
+                    </div>
+                <div class="btn-stack" id="uni-btns" style="flex-direction: row; flex-wrap: wrap;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="analytics-view" class="hidden" style="margin-top: 30px;">
+        <div class="grid-layout">
+            <div class="glass-card">
+                <div id="uni-info-header"></div>
+                <h2 id="display-prog" style="color: var(--secondary)">Program Name</h2>
+                <div class="data-point"><span>Criteria</span><span class="accent-text" id="v-crit">-</span></div>
+                <div class="data-point"><span>Salary Potential</span><span class="tag-badge" id="v-sal">-</span></div>
+                <div class="data-point"><span>Logic Intensity</span><span class="accent-text">Critical</span></div>
+                <div id="prog-btns-container" class="btn-stack" style="margin-top:20px"></div>
+            </div>
+            <div class="glass-card">
+                <h3 style="text-align: center">Standardized Competency Chart</h3>
+                <div id="radar-chart"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const globalData = {
+        USA: {
+            flag: 'us',
+            desc: 'USA universities are global leaders in research, innovation, and technological advancement.',
+            unis: [
+                { name: "MIT", desc: "World leader in Engineering and Artificial Intelligence." },
+                { name: "Stanford", desc: "Located in Silicon Valley, top for Entrepreneurship." },
+                { name: "Harvard", desc: "Prestigious Ivy League institution famous for Law & Business." }
+            ],
+            progs: ["Computer Science", "Nursing", "Pharmacy", "LLB (Law)"]
+        },
+        UK: {
+            flag: 'gb',
+            desc: 'The UK offers centuries of academic excellence with high-standard clinical and legal programs.',
+            unis: [
+                { name: "Oxford", desc: "Oldest university in the English-speaking world." },
+                { name: "Cambridge", desc: "Renowned for scientific discoveries and mathematics." }
+            ],
+            progs: ["Computer Science", "Nursing", "LLB Hons"]
+        },
+        Pakistan: {
+            flag: 'pk',
+            desc: 'Pakistan’s top institutes are leading the way in Software Engineering and Medical Sciences in South Asia.',
+            unis: [
+                { name: "NUST", desc: "Ranked #1 for Engineering and Technology in Pakistan." },
+                { name: "FAST-NUCES", desc: "The gold standard for Computer Science and Coding." },
+                { name: "Aga Khan", desc: "Pakistan's premier medical research and nursing university." },
+                { name: "Punjab University", desc: "The oldest and largest public research university." }
+            ],
+            progs: ["Computer Science", "Nursing", "MLT", "Pharmacy", "LLB"]
+        }
+    };
+
+    const progMetrics = {
+        "Computer Science": { crit: "70%+ Score", sal: "PKR 180k+", radar: [95, 90, 80, 85, 75] },
+        "Nursing": { crit: "FSc Pre-Medical 60%", sal: "PKR 90k+", radar: [60, 50, 95, 90, 85] },
+        "MLT": { crit: "55% Medical", sal: "PKR 70k+", radar: [70, 75, 80, 85, 60] },
+        "Pharmacy": { crit: "70% Medical", sal: "PKR 110k+", radar: [85, 80, 90, 95, 75] },
+        "LLB": { crit: "LAT + 50%", sal: "PKR 150k+", radar: [90, 55, 85, 80, 95] }
+    };
+
+    let currentChart = null;
+
+    function selectCountry(country, flag) {
+        document.getElementById('analytics-view').classList.add('hidden');
+        const panel = document.getElementById('country-detail-panel');
+        panel.style.display = 'block';
+
+        const header = document.getElementById('country-header');
+        header.innerHTML = `
+            <div style="display:flex; align-items:center; gap:15px;">
+                <img src="https://flagcdn.com/w80/${flag}.png" class="flag-large">
+                <h2 style="margin:0">${country} Standard View</h2>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-p); margin-top:10px;">${globalData[country].desc}</p>
+        `;
+
+        const uniBtnBox = document.getElementById('uni-btns');
+        uniBtnBox.innerHTML = "";
+        globalData[country].unis.forEach(u => {
+            const btn = document.createElement('button');
+            btn.className = "nav-btn";
+            btn.style.width = "48%";
+            btn.innerHTML = `<strong>${u.name}</strong><br><small>${u.desc}</small>`;
+            btn.onclick = () => showPrograms(country, u);
+            uniBtnBox.appendChild(btn);
+        });
+    }
+
+    function openPakistanView() {
+        // "Next Page" Effect
+        document.getElementById('page-title').innerHTML = "Pakistan <span style='font-weight:300'>Institute Portal</span>";
+        document.getElementById('global-back').style.display = 'block';
+        selectCountry('Pakistan', 'pk');
+    }
+
+    function goToGlobal() {
+        document.getElementById('page-title').innerHTML = "EduPortal <span style='font-weight:300'>Global</span>";
+        document.getElementById('global-back').style.display = 'none';
+        document.getElementById('country-detail-panel').style.display = 'none';
+        document.getElementById('analytics-view').classList.add('hidden');
+    }
+
+    function showPrograms(country, uniObj) {
+        document.getElementById('analytics-view').classList.remove('hidden');
+        document.getElementById('uni-info-header').innerHTML = `
+            <div style="padding:10px; border-left:4px solid var(--secondary); background:rgba(255,255,255,0.05); margin-bottom:15px">
+                <h4 style="margin:0">${uniObj.name}</h4>
+                <small style="color:var(--text-p)">${uniObj.desc}</small>
+            </div>
+        `;
+
+        const progContainer = document.getElementById('prog-btns-container');
+        progContainer.innerHTML = "<span style='font-size:0.8rem; color:var(--accent)'>Select Program to Analyze:</span>";
+        
+        globalData[country].progs.forEach(p => {
+            const btn = document.createElement('button');
+            btn.className = "nav-btn";
+            btn.innerText = p;
+            btn.onclick = () => renderFinalStats(p);
+            progContainer.appendChild(btn);
+        });
+    }
+
+    function renderFinalStats(pName) {
+        let key = Object.keys(progMetrics).find(k => pName.includes(k.split(' ')[0])) || "Computer Science";
+        const d = progMetrics[key];
+
+        document.getElementById('display-prog').innerText = pName;
+        document.getElementById('v-crit').innerText = d.crit;
+        document.getElementById('v-sal').innerText = d.sal;
+
+        const options = {
+            series: [{ name: 'Standard Score', data: d.radar }],
+            chart: { height: 350, type: 'radar', toolbar: {show: false}, foreColor: '#fff' },
+            xaxis: { categories: ['Logic', 'Technical', 'Research', 'Ethics', 'Analysis'] },
+            colors: ['#0ea5e9'],
+            fill: { opacity: 0.3 }
+        };
+
+        if(currentChart) currentChart.destroy();
+        currentChart = new ApexCharts(document.querySelector("#radar-chart"), options);
+        currentChart.render();
+    }
+</script>
+
+</body>
+</html>
